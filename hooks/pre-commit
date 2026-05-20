@@ -1,0 +1,81 @@
+#!/bin/bash
+# =============================================================
+# AI Test Generator - Git Pre-Commit Hook
+# =============================================================
+# This hook runs automatically before every git commit.
+# It detects changed Java files, analyzes impact, and generates
+# JUnit tests using AI.
+#
+# Install: ./hooks/install.sh
+# Skip:    git commit --no-verify
+# =============================================================
+
+echo ""
+echo "=== AI Test Generator ==="
+echo ""
+
+# Get the project root directory
+PROJECT_ROOT=$(git rev-parse --show-toplevel)
+
+# Find changed Java files that are staged
+CHANGED_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep "\.java$")
+
+# If no Java files changed, skip
+if [ -z "$CHANGED_FILES" ]; then
+    echo "No Java files changed. Skipping test generation."
+    echo ""
+    exit 0
+fi
+
+echo "Changed Java files:"
+echo "$CHANGED_FILES" | while read -r file; do
+    echo "  -> $file"
+done
+echo ""
+
+# Check if AI service is running
+if curl -s http://localhost:5000/health > /dev/null 2>&1; then
+    echo "AI service: ONLINE"
+else
+    echo "AI service: OFFLINE (using template-based generation)"
+fi
+
+# Path to the JAR file
+JAR_PATH="$PROJECT_ROOT/tools/ai-test-generator.jar"
+
+# Check if JAR exists
+if [ ! -f "$JAR_PATH" ]; then
+    # Try relative to hooks directory
+    JAR_PATH="$(dirname "$0")/../target/ai-test-generator.jar"
+fi
+
+if [ ! -f "$JAR_PATH" ]; then
+    echo "Warning: ai-test-generator.jar not found."
+    echo "Build with: mvn clean package"
+    echo "Commit proceeding without test generation."
+    exit 0
+fi
+
+# Run the test generator
+echo ""
+java -jar "$JAR_PATH" \
+    --project "$PROJECT_ROOT" \
+    --files "$(echo "$CHANGED_FILES" | tr '\n' ',')"
+
+EXIT_CODE=$?
+
+if [ $EXIT_CODE -eq 0 ]; then
+    # Stage any generated test files
+    git add "$PROJECT_ROOT/src/test/java/" 2>/dev/null
+    echo ""
+    echo "Tests generated and staged!"
+else
+    echo ""
+    echo "Test generation failed (exit code: $EXIT_CODE)."
+    echo "Commit proceeding without generated tests."
+fi
+
+echo ""
+
+# Always allow commit to proceed
+exit 0

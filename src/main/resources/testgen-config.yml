@@ -1,0 +1,24 @@
+ai:
+  model: "gpt4"
+  server_url: "http://localhost:5000"
+  timeout_seconds: 60
+
+generation:
+  max_tests_per_method: 5
+  include_edge_cases: true
+  include_null_checks: true
+  include_boundary_tests: true
+
+output:
+  test_directory: "src/test/java"
+  naming_convention: "{ClassName}AITest"
+  overwrite_existing: false
+
+impact_analysis:
+  max_depth: 3
+  ignore_packages:
+    - "dto"
+    - "config"
+
+git:
+  staged_only: true

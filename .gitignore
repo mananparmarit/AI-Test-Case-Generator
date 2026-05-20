@@ -1,0 +1,35 @@
+# Build output
+target/
+*.class
+*.jar
+!target/ai-test-generator.jar
+
+# IDE files
+.vscode/
+.idea/
+*.iml
+
+# Python
+__pycache__/
+*.pyc
+.env
+venv/
+env/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Generated presentation/report scripts (not needed for tool)
+create-ppt.py
+create-final-ppt.py
+create-report.py
+create-final-report.py
+create-arch-diagram.py
+
+# Maven
+dependency-reduced-pom.xml
+
+# Temporary
+*.log
+*.tmp
